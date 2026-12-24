@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMBERVALE — Shards of the Sunken Crown</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#16281c;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;user-select:none}
+  #game{position:absolute;inset:0;display:block;cursor:crosshair}
+  .hidden{display:none!important}
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+  .panel{background:rgba(20,32,24,.72);border:2px solid rgba(255,214,120,.55);
+    border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+  #vitals{position:absolute;top:16px;left:16px;padding:10px 14px;min-width:230px}
+  #hearts{font-size:24px;letter-spacing:3px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+  #stamWrap{margin-top:8px;height:10px;background:rgba(0,0,0,.55);border-radius:6px;overflow:hidden}
+  #stam{height:100%;width:100%;background:linear-gradient(90deg,#7ee08a,#c6f27e);border-radius:6px}
+  #purse{margin-top:8px;font-size:15px;font-weight:700;color:#ffe9b0}
+  #quest{position:absolute;top:16px;right:16px;padding:12px 16px;max-width:340px;text-align:left}
+  #quest h3{font-size:13px;letter-spacing:2px;color:#ffd678;text-transform:uppercase}
+  #questTitle{font-size:19px;font-weight:900;margin:3px 0}
+  #questText{font-size:14px;line-height:1.45;color:#eef6e6}
+  #questDist{margin-top:5px;font-size:13px;font-weight:700;color:#9fe8ff}
+  #minimapWrap{position:absolute;right:16px;bottom:16px;padding:8px;text-align:center}
+  #minimap{display:block;border-radius:10px}
+  #clock{font-size:13px;font-weight:800;color:#ffe9b0;margin-top:5px;letter-spacing:1px}
+  #banner{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;
+    opacity:0;transition:opacity .6s;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 34px rgba(0,0,0,.45)}
+  #bannerName{font-size:52px;font-weight:900;letter-spacing:3px}
+  #bannerSub{font-size:17px;font-weight:700;color:#ffe9b0;letter-spacing:2px}
+  #prompt{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);padding:9px 18px;
+    font-size:16px;font-weight:800}
+  #prompt b{color:#ffd678}
+  #toast{position:absolute;bottom:26%;left:50%;transform:translateX(-50%);padding:10px 20px;
+    font-size:17px;font-weight:900;color:#ffe9b0;opacity:0;transition:opacity .35s}
+  #controlsHint{position:absolute;left:16px;bottom:16px;padding:9px 13px;font-size:12.5px;
+    line-height:1.65;color:#dcebdc}
+  #controlsHint b{color:#ffd678}
+  /* ---------- Dialog ---------- */
+  #dialog{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:min(680px,92vw);
+    padding:16px 20px 13px;z-index:8}
+  #dialogName{font-size:14px;font-weight:900;letter-spacing:2px;color:#ffd678;text-transform:uppercase}
+  #dialogText{font-size:18px;line-height:1.55;margin:5px 0 8px;min-height:56px}
+  #dialogNext{font-size:13px;font-weight:800;color:#9fe8ff;text-align:right}
+  /* ---------- Screens ---------- */
+  .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:24px;
+    background:radial-gradient(ellipse at 50% 38%,rgba(24,44,30,.25),rgba(8,18,12,.78) 78%)}
+  .screen h1{font-size:min(92px,13vw);font-weight:900;letter-spacing:6px;line-height:.95;
+    color:#fff3d6;text-shadow:0 5px 0 #7a4a16,0 10px 34px rgba(0,0,0,.7)}
+  .screen h2{font-size:min(30px,5vw);letter-spacing:5px;color:#ffd678;margin:10px 0 4px;
+    text-shadow:0 3px 0 rgba(0,0,0,.6)}
+  .screen p{max-width:640px;font-size:17px;line-height:1.6;color:#eef6e6;
+    text-shadow:0 2px 6px rgba(0,0,0,.8);margin:12px 0}
+  .btn{pointer-events:auto;cursor:pointer;border:3px solid #ffd678;border-radius:16px;
+    background:linear-gradient(180deg,#e8912d,#b95f14);color:#fff;font:inherit;
+    font-size:22px;font-weight:900;letter-spacing:2px;padding:14px 42px;margin-top:16px;
+    box-shadow:0 8px 0 #6e3a0c,0 16px 34px rgba(0,0,0,.55);transition:transform .08s}
+  .btn:hover{transform:translateY(-2px) scale(1.03)}
+  .btn:active{transform:translateY(4px);box-shadow:0 3px 0 #6e3a0c}
+  .keys{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px;max-width:760px}
+  .key{background:rgba(20,32,24,.78);border:1.5px solid rgba(255,214,120,.5);border-radius:11px;
+    padding:8px 13px;font-size:13.5px;font-weight:700}
+  .key b{color:#ffd678}
+  #winStats{font-size:19px;font-weight:800;line-height:1.9;color:#ffe9b0}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="vitals" class="panel">
+    <div id="hearts">♥♥♥♥♥♥</div>
+    <div id="stamWrap"><div id="stam"></div></div>
+    <div id="purse">🪙 0 &nbsp; ◆ 0/5 shards &nbsp; 🌸 0/6</div>
+  </div>
+  <div id="quest" class="panel">
+    <h3>◆ Main Quest</h3>
+    <div id="questTitle">A Vale in Shadow</div>
+    <div id="questText">Speak with Elder Mira in Embervale village.</div>
+    <div id="questDist"></div>
+  </div>
+  <div id="banner"><div id="bannerName">EMBERVALE</div><div id="bannerSub">the village of embers</div></div>
+  <div id="prompt" class="panel hidden"></div>
+  <div id="toast" class="panel"></div>
+  <div id="controlsHint" class="panel">
+    <b>WASD</b> move · <b>Shift</b> sprint · <b>Click / Space</b> sword<br>
+    <b>E</b> talk / mount / take · <b>M</b> map · <b>P</b> pause · <b>?</b> help
+  </div>
+  <div id="minimapWrap" class="panel">
+    <canvas id="minimap" width="196" height="144"></canvas>
+    <div id="clock">☀ Day 1 · 09:00</div>
+  </div>
+</div>
+
+<div id="dialog" class="panel hidden">
+  <div id="dialogName">Elder Mira</div>
+  <div id="dialogText"></div>
+  <div id="dialogNext">E / Click ▸</div>
+</div>
+
+<div id="title" class="screen">
+  <h1>EMBERVALE</h1>
+  <h2>SHARDS OF THE SUNKEN CROWN</h2>
+  <p>The Sunken Crown shattered, and its five shards scattered across the vale —
+     to a wind shrine, a burning tower, a crystal mine, drowned ruins and a
+     lighthouse at the edge of the sea. Cross the whole open world on foot or
+     by horse, brave its guardians, and light the Crown Altar again.</p>
+  <button class="btn" id="beginBtn">▶ &nbsp;BEGIN THE JOURNEY</button>
+  <div class="keys">
+    <span class="key"><b>WASD / arrow keys</b> move</span>
+    <span class="key"><b>Shift</b> sprint</span>
+    <span class="key"><b>Mouse click / Space</b> sword swing</span>
+    <span class="key"><b>E</b> talk · mount horse · take shard</span>
+    <span class="key"><b>M</b> world map</span>
+    <span class="key"><b>P</b> pause</span>
+  </div>
+</div>
+
+<div id="win" class="screen hidden">
+  <h1 style="font-size:min(64px,10vw)">THE CROWN SHINES AGAIN</h1>
+  <h2>EMBERVALE IS WHOLE</h2>
+  <p>Five shards, one altar, and a road well travelled. The vale's lamps
+     burn a little brighter tonight — because you crossed it.</p>
+  <div id="winStats"></div>
+  <button class="btn" id="againBtn">↻ &nbsp;WANDER ON (free roam)</button>
+</div>
+
+<div id="pause" class="screen hidden">
+  <h1 style="font-size:min(56px,9vw)">PAUSED</h1>
+  <p>The vale waits for you.</p>
+  <button class="btn" id="resumeBtn">▶ &nbsp;RESUME</button>
+  <div class="keys">
+    <span class="key"><b>WASD</b> move</span><span class="key"><b>Shift</b> sprint</span>
+    <span class="key"><b>Click / Space</b> sword</span><span class="key"><b>E</b> interact</span>
+    <span class="key"><b>M</b> map</span><span class="key"><b>?</b> help</span>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
